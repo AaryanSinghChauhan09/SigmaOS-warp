@@ -8,6 +8,16 @@ Warp terminal profile config manager in Rust for SigmaOS.
 cargo test
 ```
 
+## Usage
+
+```bash
+sigmaos-warp --help    # list / launch / status — candidates: warp
+```
+
+## Commands
+
+`list / launch / status — candidates: warp`
+
 ## License
 
 GPL-3.0-or-later
