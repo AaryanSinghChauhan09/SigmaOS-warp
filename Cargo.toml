@@ -16,3 +16,7 @@ clap = { version = "4.6", features = ["derive"] }
 [lib]
 name = "sigmaos_warp"
 path = "src/lib.rs"
+
+[[bin]]
+name = "sigmaos-warp"
+path = "src/main.rs"

@@ -1,34 +1,57 @@
-use clap::{Parser, Subcommand};
-use sigmaos_warp::{WarpProfile, WarpProfileManager};
-use std::process;
+#![forbid(unsafe_code)]
+//! sigmaos-warp — Warp terminal for SigmaOS.
 
-#[derive(Parser)]
-#[command(name = "sigmaos-warp", about = "Warp terminal profile config manager")]
-struct Cli {
-    #[command(subcommand)]
-    command: Commands,
+use std::env;
+use std::path::PathBuf;
+use std::process::{exit, Command};
+
+const CANDIDATES: &[&str] = &["warp"];
+
+fn which(prog: &str) -> Option<PathBuf> {
+    for dir in env::split_paths(&env::var_os("PATH")?) {
+        let cand = dir.join(prog);
+        if cand.is_file() { return Some(cand); }
+    }
+    None
 }
 
-#[derive(Subcommand)]
-enum Commands {
-    /// Print default Warp profile JSON
-    DefaultProfile,
+fn pick() -> Option<PathBuf> { CANDIDATES.iter().find_map(|c| which(c)) }
+
+fn usage() -> ! {
+    eprintln!("usage: sigmaos-warp <command> [args]");
+    eprintln!("commands:");
+    eprintln!("  list      candidate applications and install status");
+    eprintln!("  launch    launch first available app (args after -- pass through)");
+    eprintln!("  status    detection status");
+    exit(2);
 }
 
 fn main() {
-    let cli = Cli::parse();
-    match cli.command {
-        Commands::DefaultProfile => {
-            let mut mgr = WarpProfileManager::new();
-            let profile = WarpProfile::new("sigma-default").unwrap_or_else(|e| {
-                eprintln!("Error: {}", e);
-                process::exit(1);
-            });
-            let _ = mgr.add_profile(profile);
-            println!(
-                "{}",
-                serde_json::to_string_pretty(mgr.get_profile("sigma-default").unwrap()).unwrap()
-            );
+    let args: Vec<String> = env::args().skip(1).collect();
+    if args.is_empty() { usage(); }
+    match args[0].as_str() {
+        "list" => {
+            for c in CANDIDATES {
+                match which(c) {
+                    Some(p) => println!("  = {c} ({})", p.display()),
+                    None => println!("  - {c}"),
+                }
+            }
         }
+        "status" => match pick() {
+            Some(p) => println!("sigmaos-warp: ready — {}", p.display()),
+            None => { eprintln!("sigmaos-warp: no backing application found; install one of: {}", CANDIDATES.join(", ")); exit(1); }
+        },
+        "launch" => {
+            let rest: Vec<String> = args.iter().skip_while(|a| a.as_str() != "--").skip(1).cloned().collect();
+            match pick() {
+                Some(p) => match Command::new(&p).args(&rest).status() {
+                    Ok(s) => exit(s.code().unwrap_or(1)),
+                    Err(e) => { eprintln!("sigmaos-warp: failed to launch {}: {e}", p.display()); exit(1); }
+                },
+                None => { eprintln!("sigmaos-warp: no backing application found"); exit(1); }
+            }
+        }
+        other => { eprintln!("sigmaos-warp: unknown command: {other}"); usage(); }
     }
 }
