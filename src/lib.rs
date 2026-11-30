@@ -143,4 +143,96 @@ mod tests {
         // Assert
         assert_eq!(result, Err(WarpError::DuplicateProfile("default".to_string())));
     }
+
+    #[test]
+    fn test_empty_profile_name_rejected() {
+        // Arrange / Act
+        let result = WarpProfile::new("  ");
+
+        // Assert
+        assert_eq!(result, Err(WarpError::EmptyProfileName));
+    }
+
+    #[test]
+    fn test_profile_not_found() {
+        // Arrange
+        let mgr = WarpProfileManager::new();
+
+        // Act
+        let result = mgr.get_profile("nonexistent");
+
+        // Assert
+        assert_eq!(result, Err(WarpError::ProfileNotFound("nonexistent".to_string())));
+    }
+
+    #[test]
+    fn test_font_size_valid_range() {
+        // Arrange
+        let mut profile = WarpProfile::new("test").unwrap();
+
+        // Act / Assert
+        assert!(profile.set_font_size(8).is_ok());
+        assert!(profile.set_font_size(72).is_ok());
+        assert!(profile.set_font_size(14).is_ok());
+    }
+
+    #[test]
+    fn test_font_size_invalid_high() {
+        // Arrange
+        let mut profile = WarpProfile::new("test").unwrap();
+
+        // Act
+        let result = profile.set_font_size(73);
+
+        // Assert
+        assert_eq!(result, Err(WarpError::InvalidFontSize(73)));
+    }
+
+    #[test]
+    fn test_profile_names() {
+        // Arrange
+        let mut mgr = WarpProfileManager::new();
+        mgr.add_profile(WarpProfile::new("profile1").unwrap()).unwrap();
+        mgr.add_profile(WarpProfile::new("profile2").unwrap()).unwrap();
+
+        // Act
+        let names = mgr.profile_names();
+
+        // Assert
+        assert_eq!(names.len(), 2);
+        assert!(names.contains(&"profile1"));
+        assert!(names.contains(&"profile2"));
+    }
+
+    #[test]
+    fn test_default_color_scheme() {
+        // Arrange / Act
+        let scheme = WarpColorScheme::default();
+
+        // Assert
+        assert_eq!(scheme.background, "#1a1b26");
+        assert_eq!(scheme.foreground, "#c0caf5");
+    }
+
+    #[test]
+    fn test_profile_env_vars() {
+        // Arrange
+        let mut profile = WarpProfile::new("test").unwrap();
+        profile.env_vars.insert("TERM".to_string(), "xterm-256color".to_string());
+        profile.env_vars.insert("EDITOR".to_string(), "vim".to_string());
+
+        // Assert
+        assert_eq!(profile.env_vars.len(), 2);
+        assert_eq!(profile.env_vars.get("TERM"), Some(&"xterm-256color".to_string()));
+    }
+
+    #[test]
+    fn test_profile_working_directory() {
+        // Arrange
+        let mut profile = WarpProfile::new("test").unwrap();
+        profile.working_directory = Some("/home/user/projects".to_string());
+
+        // Assert
+        assert_eq!(profile.working_directory, Some("/home/user/projects".to_string()));
+    }
 }
