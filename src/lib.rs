@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
-use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use thiserror::Error;
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -81,7 +81,9 @@ pub struct WarpProfileManager {
 }
 
 impl WarpProfileManager {
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
 
     pub fn add_profile(&mut self, profile: WarpProfile) -> Result<(), WarpError> {
         if self.profiles.contains_key(&profile.name) {
@@ -92,7 +94,9 @@ impl WarpProfileManager {
     }
 
     pub fn get_profile(&self, name: &str) -> Result<&WarpProfile, WarpError> {
-        self.profiles.get(name).ok_or_else(|| WarpError::ProfileNotFound(name.to_string()))
+        self.profiles
+            .get(name)
+            .ok_or_else(|| WarpError::ProfileNotFound(name.to_string()))
     }
 
     pub fn profile_names(&self) -> Vec<&str> {
@@ -135,13 +139,17 @@ mod tests {
     fn test_duplicate_profile_rejected_aaa() {
         // Arrange
         let mut mgr = WarpProfileManager::new();
-        mgr.add_profile(WarpProfile::new("default").unwrap()).unwrap();
+        mgr.add_profile(WarpProfile::new("default").unwrap())
+            .unwrap();
 
         // Act
         let result = mgr.add_profile(WarpProfile::new("default").unwrap());
 
         // Assert
-        assert_eq!(result, Err(WarpError::DuplicateProfile("default".to_string())));
+        assert_eq!(
+            result,
+            Err(WarpError::DuplicateProfile("default".to_string()))
+        );
     }
 
     #[test]
@@ -162,7 +170,10 @@ mod tests {
         let result = mgr.get_profile("nonexistent");
 
         // Assert
-        assert_eq!(result, Err(WarpError::ProfileNotFound("nonexistent".to_string())));
+        assert_eq!(
+            result,
+            Err(WarpError::ProfileNotFound("nonexistent".to_string()))
+        );
     }
 
     #[test]
@@ -192,8 +203,10 @@ mod tests {
     fn test_profile_names() {
         // Arrange
         let mut mgr = WarpProfileManager::new();
-        mgr.add_profile(WarpProfile::new("profile1").unwrap()).unwrap();
-        mgr.add_profile(WarpProfile::new("profile2").unwrap()).unwrap();
+        mgr.add_profile(WarpProfile::new("profile1").unwrap())
+            .unwrap();
+        mgr.add_profile(WarpProfile::new("profile2").unwrap())
+            .unwrap();
 
         // Act
         let names = mgr.profile_names();
@@ -218,12 +231,19 @@ mod tests {
     fn test_profile_env_vars() {
         // Arrange
         let mut profile = WarpProfile::new("test").unwrap();
-        profile.env_vars.insert("TERM".to_string(), "xterm-256color".to_string());
-        profile.env_vars.insert("EDITOR".to_string(), "vim".to_string());
+        profile
+            .env_vars
+            .insert("TERM".to_string(), "xterm-256color".to_string());
+        profile
+            .env_vars
+            .insert("EDITOR".to_string(), "vim".to_string());
 
         // Assert
         assert_eq!(profile.env_vars.len(), 2);
-        assert_eq!(profile.env_vars.get("TERM"), Some(&"xterm-256color".to_string()));
+        assert_eq!(
+            profile.env_vars.get("TERM"),
+            Some(&"xterm-256color".to_string())
+        );
     }
 
     #[test]
@@ -233,6 +253,9 @@ mod tests {
         profile.working_directory = Some("/home/user/projects".to_string());
 
         // Assert
-        assert_eq!(profile.working_directory, Some("/home/user/projects".to_string()));
+        assert_eq!(
+            profile.working_directory,
+            Some("/home/user/projects".to_string())
+        );
     }
 }
