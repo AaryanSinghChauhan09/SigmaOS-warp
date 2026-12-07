@@ -66,7 +66,7 @@ impl WarpProfile {
     }
 
     pub fn set_font_size(&mut self, size: u8) -> Result<(), WarpError> {
-        if size < 8 || size > 72 {
+        if !(8..=72).contains(&size) {
             return Err(WarpError::InvalidFontSize(size));
         }
         self.font_size = size;
