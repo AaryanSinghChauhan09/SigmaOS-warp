@@ -1,6 +1,6 @@
 ---
 name: sigmaos-warp-maintenance
-description: Maintain SigmaOS-warp (system): Warp terminal profile config manager in Rust
+description: "Maintain SigmaOS-warp (system): Warp terminal profile config manager in Rust"
 ---
 
 # SigmaOS-warp Maintenance & Parity Skill
