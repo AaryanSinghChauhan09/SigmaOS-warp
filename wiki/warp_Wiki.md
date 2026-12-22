@@ -6,7 +6,7 @@ Warp terminal profile config manager in Rust
 
 SigmaOS-warp is a SigmaOS component. **Language:** rust · **Category:** tools
 
-**Provides:** (none declared)
+**Provides:** `sigmaos-warp`
 
 **Depends on:** (none)
 
