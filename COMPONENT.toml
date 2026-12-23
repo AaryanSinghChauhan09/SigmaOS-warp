@@ -1,7 +1,7 @@
 [component]
 name = "SigmaOS-warp"
 description = "Warp terminal profile config manager in Rust"
-category = "tools"
+category = "Terminal"
 license = "GPL-3.0-or-later"
 language = "rust"
 
