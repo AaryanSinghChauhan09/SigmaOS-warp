@@ -20,7 +20,7 @@ Use this skill whenever modifying `SigmaOS-warp` code, tests, manifests, or docu
 | **Language** | rust |
 | **License** | GPL-3.0-or-later |
 | **Tier** | Not declared in COMPONENT.toml |
-| **Provides** | None declared |
+| **Provides** | "sigmaos-warp" |
 | **Depends on** | None declared |
 
 ## 2. Current Status
